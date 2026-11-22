@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="theme.css"><script src="ui.js"></script>
+<style>
+body { background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
+.top { height: 72px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 28px; color: #fff;
+  background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%); }
+.logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #6366f1, #a855f7); }
+.logo .icon { width: 22px; height: 22px; stroke-width: 2.4; }
+.brand b { display: block; font-size: 17px; }
+.brand small { color: #a5b4fc; font-size: 12px; }
+.spacer { flex: 1; }
+.who { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin-right: 8px; font-size: 13px; color: #c7d2fe; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #f472b6, #8b5cf6); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px 40px 18px; }
+.hello h1 { font-size: 27px; font-weight: 800; letter-spacing: -.3px; }
+.hello p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
+  gap: 22px; margin-top: 22px; }
+.card { position: relative; overflow: hidden; text-align: left; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 26px 26px 22px;
+  box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.05); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.card::after { content: ""; position: absolute; right: -60px; bottom: -60px; width: 190px; height: 190px; border-radius: 50%;
+  background: radial-gradient(circle, var(--soft) 0, transparent 70%); transition: .3s; }
+.card:hover { transform: translateY(-5px); border-color: var(--c1); box-shadow: 0 18px 40px rgba(15,23,42,.14); }
+.card:hover::after { transform: scale(1.35); }
+.num { position: absolute; top: 18px; right: 22px; font-size: 44px; font-weight: 800; color: #f1f5f9; line-height: 1; }
+.tile { position: relative; z-index: 1; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 22px var(--sh); }
+.tile .icon { width: 30px; height: 30px; }
+.card h3 { position: relative; z-index: 1; font-size: 19px; font-weight: 700; margin-top: 18px; }
+.card p { position: relative; z-index: 1; color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-top: 6px; }
+.go { white-space: nowrap; position: relative; z-index: 1; margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 6px;
+  font-weight: 600; font-size: 13.5px; color: var(--c1); }
+.go .icon { width: 16px; height: 16px; transition: .2s; }
+.card:hover .go .icon { transform: translateX(5px); }
+.badge { position: absolute; z-index: 1; top: 22px; right: 74px; padding: 3px 10px; border-radius: 999px; font-size: 11px;
+  font-weight: 700; letter-spacing: .5px; color: #9a3412; background: #ffedd5; }
+.card.exit { background: linear-gradient(160deg, #fff 40%, #fef2f2); }
+footer { display: flex; justify-content: space-between; color: #94a3b8; font-size: 12px; margin-top: 16px; }
+</style></head>
+<body>
+<div class="top">
+  <div class="logo"><span data-icon="logo"></span></div>
+  <div class="brand"><b>Control Engineering Lab</b><small>Menu Utama</small></div>
+  <div class="spacer"></div>
+  <div class="who"><div class="av" id="av">S</div><span id="uname">skgampangbanget</span></div>
+  <button class="tbtn light" onclick="send('logout')"><span data-icon="logout"></span>Logout</button>
+  <button class="tbtn red" onclick="send('exit')"><span data-icon="exit"></span>Keluar</button>
+</div>
+<main>
+  <div class="hello"><h1>Halo, selamat datang di lab!</h1>
+    <p>Pilih modul di bawah untuk mulai menganalisis dan merancang sistem kendali.</p></div>
+  <div class="grid" id="grid"></div>
+  <footer><span>Tugas Rancang A &middot; Sistem Kendali 1 &middot; Semester Ganjil 2026/2027</span><span>Dibuat dengan MATLAB R2025a</span></footer>
+</main>
+<script>
+var MENUS = [
+  ['laplace',  'Laplace Calculator',        'Transformasi & invers Laplace, lengkap dengan pecahan parsial dan langkah pengerjaan.', '#7c3aed', '#a855f7', 'rgba(124,58,237,.35)', 'rgba(168,85,247,.12)'],
+  ['rlocus',   'Root Locus',                'Analisis root locus open-loop, gain K interaktif, dan kestabilan closed-loop.',        '#2563eb', '#06b6d4', 'rgba(37,99,235,.35)',  'rgba(6,182,212,.12)'],
+  ['pid',      'PID Control Panel',         'Tuning Kp, Ki, Kd secara interaktif, analisis respons, dan uji gangguan.',            '#0d9488', '#22c55e', 'rgba(13,148,136,.35)', 'rgba(34,197,94,.12)'],
+  ['blackbox', 'Black Box Control System',  'Identifikasi model fungsi alih dari data input-output sistem.',                      '#ea580c', '#f59e0b', 'rgba(234,88,12,.35)',  'rgba(245,158,11,.14)'],
+  ['profile',  'Developer Profile',         'Profil pembuat aplikasi beserta pesan dan kesan praktikum.',                         '#db2777', '#f472b6', 'rgba(219,39,119,.35)', 'rgba(244,114,182,.12)'],
+  ['exit',     'Exit Application',          'Tutup aplikasi Control Engineering Lab.',                                            '#dc2626', '#f87171', 'rgba(220,38,38,.35)',  'rgba(248,113,113,.14)']
+];
+var grid = document.getElementById('grid');
+MENUS.forEach(function (m, i) {
+  var b = document.createElement('button');
+  b.className = 'card' + (m[0] === 'exit' ? ' exit' : '');
+  b.style.cssText = '--c1:' + m[3] + ';--c2:' + m[4] + ';--sh:' + m[5] + ';--soft:' + m[6];
+  b.innerHTML = '<div class="num">0' + (i + 1) + '</div>' +
+    (m[0] === 'blackbox' ? '<div class="badge">BONUS</div>' : '') +
+    '<div class="tile">' + icon(m[0]) + '</div><h3>' + m[1] + '</h3><p>' + m[2] + '</p>' +
+    '<div class="go">' + (m[0] === 'exit' ? 'Keluar' : 'Buka modul') + icon('arrow') + '</div>';
+  b.onclick = function () { send(m[0] === 'exit' ? 'exit' : 'nav', m[0]); };
+  grid.appendChild(b);
+});
+function setup(h) {
+  H = h;
+  if (h.Data && h.Data.user) {
+    document.getElementById('uname').textContent = h.Data.user;
+    document.getElementById('av').textContent = h.Data.user.charAt(0).toUpperCase();
+  }
+}
+</script>
+</body></html>

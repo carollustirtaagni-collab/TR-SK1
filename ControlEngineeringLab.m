@@ -19,9 +19,8 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         PASSWORD = 'iwan123'
         DERIV_TF = 0.01            % konstanta filter turunan D: Kd*s/(Tf*s+1)
 
-        C_BG   = [0.95 0.96 0.98]  % latar
-        C_HEAD = [0.10 0.16 0.30]  % navy
-        C_ACC  = [0.72 0.11 0.18]  % merah marun
+        C_BG   = [0.945 0.961 0.976]  % latar slate (#F1F5F9)
+        C_ACC  = [0.86 0.15 0.15]     % merah (setpoint, pole closed-loop)
         C_CARD = [1 1 1]
     end
 
@@ -35,9 +34,9 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
     properties (Access = private)
         Pages = struct()
 
-        % Login
-        UserField
-        PassHtml
+        % Login (uihtml) & warna aksen halaman yang sedang dibangun
+        LoginHtml
+        BuildAccent = [0.31 0.27 0.90]
 
         % Laplace
         LapMode
@@ -158,97 +157,89 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             end
             root.RowHeight = {'1x'};
             root.ColumnWidth = {'1x'};
+            app.applyStyle();
         end
 
-        % ---------- kerangka halaman (header + tombol navigasi) ----------
-        function [body, panel] = makePage(app, parent, titleText, nav)
-            panel = uipanel(parent, 'BorderType', 'none', 'BackgroundColor', app.C_BG);
-            g = uigridlayout(panel, [2 1], 'RowHeight', {58, '1x'}, ...
-                'Padding', 0, 'RowSpacing', 0, 'BackgroundColor', app.C_BG);
-            head = uigridlayout(g, [1 3], 'ColumnWidth', {'1x', 170, 120}, ...
-                'Padding', [18 11 18 11], 'BackgroundColor', app.C_HEAD);
-            uilabel(head, 'Text', titleText, 'FontSize', 20, ...
-                'FontWeight', 'bold', 'FontColor', [1 1 1]);
-            if strcmp(nav, 'main')
-                uibutton(head, 'Text', 'Logout', ...
-                    'ButtonPushedFcn', @(~,~) app.logout());
-            else
-                uibutton(head, 'Text', [char(8592) '  Menu Utama'], ...
-                    'ButtonPushedFcn', @(~,~) app.showPage('main'));
+        function applyStyle(app)
+            % font modern untuk semua komponen, kecuali kolom kode (Consolas)
+            f = app.UIFigure;
+            mono = findall(f, 'FontName', 'Consolas');
+            try
+                fontname(f, 'Segoe UI');
+            catch
             end
-            uibutton(head, 'Text', 'Keluar', 'BackgroundColor', app.C_ACC, ...
-                'FontColor', [1 1 1], 'FontWeight', 'bold', ...
-                'ButtonPushedFcn', @(~,~) app.exitApp());
+            set(mono, 'FontName', 'Consolas');
+            set(findall(f, 'Type', 'uitextarea'), 'BackgroundColor', [0.973 0.980 0.988]);
+            set(findall(f, 'Type', 'axes'), 'XColor', [0.28 0.33 0.41], 'YColor', [0.28 0.33 0.41], ...
+                'GridColor', [0.58 0.64 0.72], 'GridAlpha', 0.3, 'TitleFontSizeMultiplier', 1.15);
+        end
+
+        % ---------- kerangka halaman (header HTML + body) ----------
+        function [body, panel] = makePage(app, parent, key)
+            m = ControlEngineeringLab.pageMeta(key);
+            app.BuildAccent = m.rgb;
+            panel = uipanel(parent, 'BorderType', 'none', 'BackgroundColor', app.C_BG);
+            g = uigridlayout(panel, [2 1], 'RowHeight', {72, '1x'}, ...
+                'Padding', 0, 'RowSpacing', 0, 'BackgroundColor', app.C_BG);
+            app.htmlView(g, 'header.html', rmfield(m, 'rgb'), @(e) app.onNavEvent(e));
             body = uipanel(g, 'BorderType', 'none', 'BackgroundColor', app.C_BG);
         end
 
-        function p = card(app, parent, titleText)
-            p = uipanel(parent, 'Title', titleText, 'BackgroundColor', app.C_CARD, ...
-                'FontWeight', 'bold', 'FontSize', 13, 'ForegroundColor', app.C_HEAD);
+        function h = htmlView(~, parent, file, data, handler)
+            % Komponen uihtml dari folder assets/ (HTML + CSS + JS)
+            h = uihtml(parent, 'HTMLSource', fullfile(ControlEngineeringLab.assetDir(), file), ...
+                'HTMLEventReceivedFcn', @(~,e) handler(e));
+            if ~isempty(data), h.Data = data; end
         end
 
-        % ================================================================
-        %  1. LOGIN
-        % ================================================================
-        function p = buildLogin(app, parent)
-            p = uipanel(parent, 'BorderType', 'none', 'BackgroundColor', app.C_HEAD);
-            g = uigridlayout(p, [3 3], 'RowHeight', {'1x', 440, '1x'}, ...
-                'ColumnWidth', {'1x', 430, '1x'}, 'BackgroundColor', app.C_HEAD);
-            cardP = uipanel(g, 'BackgroundColor', [1 1 1], 'BorderType', 'none');
-            cardP.Layout.Row = 2; cardP.Layout.Column = 2;
-            c = uigridlayout(cardP, [9 1], ...
-                'RowHeight', {36, 22, 18, 22, 32, 22, 38, '1x', 40}, ...
-                'Padding', [36 30 36 30], 'RowSpacing', 8, 'BackgroundColor', [1 1 1]);
-            uilabel(c, 'Text', 'Control Engineering Lab', 'FontSize', 26, ...
-                'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'FontColor', app.C_HEAD);
-            uilabel(c, 'Text', 'Tugas Rancang A  |  Sistem Kendali 1', ...
-                'HorizontalAlignment', 'center', 'FontColor', [.45 .45 .45]);
-            uilabel(c, 'Text', '');
-            uilabel(c, 'Text', 'Username', 'FontWeight', 'bold');
-            app.UserField = uieditfield(c, 'text', 'Placeholder', 'Masukkan username');
-            uilabel(c, 'Text', 'Password', 'FontWeight', 'bold');
-            app.PassHtml = uihtml(c, 'HTMLSource', ControlEngineeringLab.passwordHtml(), ...
-                'Data', '', 'HTMLEventReceivedFcn', @(~,e) app.onPasswordEvent(e));
-            uilabel(c, 'Text', 'Tekan Enter atau klik Login', ...
-                'FontColor', [.55 .55 .55], 'HorizontalAlignment', 'center', ...
-                'VerticalAlignment', 'bottom');
-            b = uigridlayout(c, [1 2], 'Padding', 0, 'BackgroundColor', [1 1 1]);
-            uibutton(b, 'Text', 'Login', 'BackgroundColor', app.C_HEAD, ...
-                'FontColor', [1 1 1], 'FontWeight', 'bold', 'FontSize', 14, ...
-                'ButtonPushedFcn', @(~,~) app.doLogin());
-            uibutton(b, 'Text', 'Exit', 'FontSize', 14, ...
-                'ButtonPushedFcn', @(~,~) app.exitApp());
-        end
-
-        function onPasswordEvent(app, evt)
-            if strcmp(evt.HTMLEventName, 'enter')
-                app.PassHtml.Data = evt.HTMLEventData;
-                app.doLogin();
+        function onNavEvent(app, e)
+            switch e.HTMLEventName
+                case 'back',   app.showPage('main');
+                case 'nav',    app.showPage(char(e.HTMLEventData));
+                case 'exit',   app.exitApp();
+                case 'logout', app.logout();
             end
         end
 
-        function doLogin(app)
-            u  = strtrim(app.UserField.Value);
-            pw = app.PassHtml.Data;
-            if ~(ischar(pw) || isstring(pw)), pw = ''; end
-            if strcmp(u, app.USERNAME) && strcmp(char(pw), app.PASSWORD)
-                app.clearLogin();
+        function p = card(app, parent, titleText)
+            p = uipanel(parent, 'Title', ['  ' titleText], 'BackgroundColor', app.C_CARD, ...
+                'FontWeight', 'bold', 'FontSize', 13.5, 'ForegroundColor', app.BuildAccent);
+            try
+                p.BorderColor = [0.886 0.910 0.941];   % #E2E8F0
+            catch
+            end
+        end
+
+        % ================================================================
+        %  1. LOGIN  (tampilan: assets/login.html)
+        % ================================================================
+        function p = buildLogin(app, parent)
+            p = uipanel(parent, 'BorderType', 'none', 'BackgroundColor', [0.06 0.09 0.16]);
+            g = uigridlayout(p, [1 1], 'Padding', 0, 'BackgroundColor', [0.06 0.09 0.16]);
+            app.LoginHtml = app.htmlView(g, 'login.html', [], @(e) app.onLoginEvent(e));
+        end
+
+        function onLoginEvent(app, e)
+            switch e.HTMLEventName
+                case 'login', app.doLogin(e.HTMLEventData.u, e.HTMLEventData.p);
+                case 'exit',  app.exitApp();
+            end
+        end
+
+        function doLogin(app, u, pw)
+            if strcmp(strtrim(char(u)), app.USERNAME) && strcmp(char(pw), app.PASSWORD)
+                sendEventToHTMLSource(app.LoginHtml, 'reset', '');
                 app.showPage('main');
             else
+                sendEventToHTMLSource(app.LoginHtml, 'fail', '');   % animasi goyang
                 uialert(app.UIFigure, ...
                     'Username atau password salah. Silakan periksa kembali.', ...
                     'Login Gagal', 'Icon', 'error');
             end
         end
 
-        function clearLogin(app)
-            app.UserField.Value = '';
-            app.PassHtml.Data = '';
-            sendEventToHTMLSource(app.PassHtml, 'clear', '');
-        end
-
         function logout(app)
-            app.clearLogin();
+            sendEventToHTMLSource(app.LoginHtml, 'reset', '');
             app.showPage('login');
         end
 
@@ -262,40 +253,19 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         end
 
         % ================================================================
-        %  2. MAIN MENU
+        %  2. MAIN MENU  (tampilan: assets/menu.html)
         % ================================================================
         function p = buildMain(app, parent)
-            [body, p] = makePage(app, parent, 'Control Engineering Lab  —  Menu Utama', 'main');
-            g = uigridlayout(body, [3 3], 'RowHeight', {40, '1x', '1x'}, ...
-                'Padding', [40 20 40 40], 'RowSpacing', 22, 'ColumnSpacing', 22, ...
-                'BackgroundColor', app.C_BG);
-            l = uilabel(g, 'Text', 'Selamat datang! Silakan pilih menu.', ...
-                'FontSize', 16, 'FontColor', [.3 .3 .3]);
-            l.Layout.Column = [1 3];
-            menus = {
-                '1. Laplace Calculator',      'Transformasi & invers Laplace, pecahan parsial', @() app.showPage('laplace')
-                '2. Root Locus',              'Analisis Root Locus sistem open-loop',           @() app.showPage('rlocus')
-                '3. PID Control Panel',       'Panel pengendali PID interaktif',                @() app.showPage('pid')
-                '4. Black Box Control System','Identifikasi sistem (bonus)',                    @() app.showPage('blackbox')
-                '5. Developer Profile',       'Profil pembuat aplikasi',                        @() app.showPage('profile')
-                '6. Exit Application',        'Keluar dari aplikasi',                           @() app.exitApp()
-                };
-            for i = 1:size(menus, 1)
-                isExit = i == 6;
-                bg = app.C_HEAD; if isExit, bg = app.C_ACC; end
-                fn = menus{i, 3};
-                uibutton(g, 'Text', {menus{i,1}, '', menus{i,2}}, ...
-                    'FontSize', 17, 'FontWeight', 'bold', 'WordWrap', 'on', ...
-                    'BackgroundColor', bg, 'FontColor', [1 1 1], ...
-                    'ButtonPushedFcn', @(~,~) fn());
-            end
+            p = uipanel(parent, 'BorderType', 'none', 'BackgroundColor', app.C_BG);
+            g = uigridlayout(p, [1 1], 'Padding', 0, 'BackgroundColor', app.C_BG);
+            app.htmlView(g, 'menu.html', struct('user', app.USERNAME), @(e) app.onNavEvent(e));
         end
 
         % ================================================================
         %  3. LAPLACE CALCULATOR
         % ================================================================
         function p = buildLaplace(app, parent)
-            [body, p] = makePage(app, parent, 'Laplace Calculator', 'sub');
+            [body, p] = makePage(app, parent, 'laplace');
             g = uigridlayout(body, [1 2], 'ColumnWidth', {400, '1x'}, ...
                 'Padding', 16, 'ColumnSpacing', 16, 'BackgroundColor', app.C_BG);
 
@@ -323,7 +293,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             app.LapDenField = uieditfield(app.LapPfRow, 'text', 'Value', '[1 6 11 6]', 'FontName', 'Consolas');
 
             bg = uigridlayout(lg, [1 3], 'Padding', 0, 'BackgroundColor', [1 1 1]);
-            uibutton(bg, 'Text', 'Hitung', 'BackgroundColor', app.C_HEAD, 'FontColor', [1 1 1], ...
+            uibutton(bg, 'Text', 'Hitung', 'BackgroundColor', app.BuildAccent, 'FontColor', [1 1 1], ...
                 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) app.lapCompute());
             uibutton(bg, 'Text', 'Contoh', 'ButtonPushedFcn', @(~,~) app.lapExample());
             uibutton(bg, 'Text', 'Reset', 'ButtonPushedFcn', @(~,~) app.lapReset());
@@ -411,7 +381,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         %  4. ROOT LOCUS
         % ================================================================
         function p = buildRootLocus(app, parent)
-            [body, p] = makePage(app, parent, 'Root Locus Analysis', 'sub');
+            [body, p] = makePage(app, parent, 'rlocus');
             g = uigridlayout(body, [1 2], 'ColumnWidth', {370, '1x'}, ...
                 'Padding', 14, 'ColumnSpacing', 14, 'BackgroundColor', app.C_BG);
 
@@ -423,7 +393,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             app.RLNumField = uieditfield(lg, 'text', 'Value', '[1]', 'FontName', 'Consolas');
             uilabel(lg, 'Text', 'Denominator');
             app.RLDenField = uieditfield(lg, 'text', 'Value', '[1 3 2 0]', 'FontName', 'Consolas');
-            b = uibutton(lg, 'Text', 'Plot Root Locus', 'BackgroundColor', app.C_HEAD, ...
+            b = uibutton(lg, 'Text', 'Plot Root Locus', 'BackgroundColor', app.BuildAccent, ...
                 'FontColor', [1 1 1], 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) app.rlPlot());
             b.Layout.Column = [1 2];
             app.RLTfLabel = uilabel(lg, 'Text', '', 'Interpreter', 'latex', ...
@@ -445,7 +415,8 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             sg = uigridlayout(lg, [1 2], 'ColumnWidth', {24, '1x'}, 'Padding', 0, 'BackgroundColor', [1 1 1]);
             sg.Layout.Column = [1 2];
             app.RLStatusLamp = uilamp(sg, 'Color', [.6 .6 .6]);
-            app.RLStatusLabel = uilabel(sg, 'Text', 'Status: -', 'FontWeight', 'bold', 'FontSize', 15);
+            app.RLStatusLabel = uilabel(sg, 'Text', 'Status: -', 'FontWeight', 'bold', 'FontSize', 15, ...
+                'HorizontalAlignment', 'center', 'FontColor', [1 1 1], 'BackgroundColor', [0.58 0.64 0.72]);
 
             right = uigridlayout(g, [2 2], 'RowHeight', {'1.25x', '1x'}, 'ColumnWidth', {'1x', 380}, ...
                 'Padding', 0, 'BackgroundColor', app.C_BG);
@@ -563,11 +534,12 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             % status kestabilan
             st = ControlEngineeringLab.classifyStability(pcl);
             switch st
-                case 'stable',   app.RLStatusLamp.Color = [0.15 0.65 0.25]; txt = 'STABIL';
-                case 'marginal', app.RLStatusLamp.Color = [0.95 0.70 0.10]; txt = 'BATAS KESTABILAN (marginal)';
-                otherwise,       app.RLStatusLamp.Color = [0.85 0.15 0.15]; txt = 'TIDAK STABIL';
+                case 'stable',   app.RLStatusLamp.Color = [0.09 0.64 0.29]; txt = 'STABIL';
+                case 'marginal', app.RLStatusLamp.Color = [0.85 0.55 0.04]; txt = 'BATAS KESTABILAN (marginal)';
+                otherwise,       app.RLStatusLamp.Color = [0.86 0.15 0.15]; txt = 'TIDAK STABIL';
             end
             app.RLStatusLabel.Text = sprintf('K = %.4g  →  %s', K, txt);
+            app.RLStatusLabel.BackgroundColor = app.RLStatusLamp.Color;
 
             % respons step closed-loop
             T = feedback(K * tf(app.RLnum, app.RLden), 1);
@@ -600,7 +572,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         %  5. PID CONTROL PANEL
         % ================================================================
         function p = buildPID(app, parent)
-            [body, p] = makePage(app, parent, 'PID Control Panel', 'sub');
+            [body, p] = makePage(app, parent, 'pid');
             g = uigridlayout(body, [1 2], 'ColumnWidth', {390, '1x'}, ...
                 'Padding', 14, 'ColumnSpacing', 14, 'BackgroundColor', app.C_BG);
             left = uigridlayout(g, [3 1], 'RowHeight', {230, 260, 230}, 'Padding', [0 0 6 0], ...
@@ -649,7 +621,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             end
             bb = uigridlayout(cg, [1 2], 'Padding', 0, 'BackgroundColor', [1 1 1]);
             bb.Layout.Column = [1 4];
-            uibutton(bb, 'Text', 'Simulasikan', 'BackgroundColor', app.C_HEAD, 'FontColor', [1 1 1], ...
+            uibutton(bb, 'Text', 'Simulasikan', 'BackgroundColor', app.BuildAccent, 'FontColor', [1 1 1], ...
                 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) app.pidSimulate());
             uibutton(bb, 'Text', 'Simpan ke Riwayat', 'ButtonPushedFcn', @(~,~) app.pidSaveHistory());
 
@@ -750,6 +722,14 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             fmt = @(m) [compose('%.4g', m(1:4)), compose('%.4g', m(5))];
             app.PIDTable.Data = [{'Tanpa pengendali'}, fmt(mOL), {sOL};
                                  {['Dengan ' app.PIDConfig.Value]}, fmt(mCL), {sCL}];
+            removeStyle(app.PIDTable);
+            addStyle(app.PIDTable, uistyle('BackgroundColor', [0.94 0.99 0.98], 'FontWeight', 'bold'), 'row', 2);
+            stat = {sOL; sCL};
+            for k = 1:2
+                c = [0.09 0.55 0.25];
+                if ~strcmp(stat{k}, 'Stabil'), c = [0.80 0.15 0.15]; end
+                addStyle(app.PIDTable, uistyle('FontColor', c, 'FontWeight', 'bold'), 'cell', [k 7]);
+            end
             app.PIDLastRow = [{app.PIDConfig.Value}, compose('%.4g', [Kp*on(1), Ki*on(2), Kd*on(3)]), fmt(mCL)];
 
             % d. Disturbance
@@ -812,7 +792,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         %  6. BLACK BOX (BONUS)
         % ================================================================
         function p = buildBlackBox(app, parent)
-            [body, p] = makePage(app, parent, 'Black Box Control System  (Identifikasi Sistem — Bonus)', 'sub');
+            [body, p] = makePage(app, parent, 'blackbox');
             g = uigridlayout(body, [1 2], 'ColumnWidth', {460, '1x'}, ...
                 'Padding', 14, 'ColumnSpacing', 14, 'BackgroundColor', app.C_BG);
             left = card(app, g, 'Data & Proses Identifikasi');
@@ -825,7 +805,7 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Model yang dicoba');
             app.BBModelDrop = uidropdown(lg, 'Items', {'Otomatis (pilih terbaik)', 'Orde 1 + delay (FOPDT)', 'Orde 2 underdamped'}, ...
                 'ItemsData', {'auto', 'fo', 'so'});
-            b = uibutton(lg, 'Text', 'Identifikasi Sistem', 'BackgroundColor', app.C_HEAD, ...
+            b = uibutton(lg, 'Text', 'Identifikasi Sistem', 'BackgroundColor', app.BuildAccent, ...
                 'FontColor', [1 1 1], 'FontWeight', 'bold', 'ButtonPushedFcn', @(~,~) app.bbIdentify());
             b.Layout.Column = [1 2];
             app.BBSteps = uitextarea(lg, 'Editable', 'off', 'FontName', 'Consolas', 'FontSize', 12);
@@ -900,42 +880,10 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
         %  7. DEVELOPER PROFILE
         % ================================================================
         function p = buildProfile(app, parent)
-            [body, p] = makePage(app, parent, 'Developer Profile', 'sub');
-            g = uigridlayout(body, [1 2], 'ColumnWidth', {380, '1x'}, ...
-                'Padding', [50 30 50 30], 'ColumnSpacing', 30, 'BackgroundColor', app.C_BG);
-            img = fullfile(fileparts(mfilename('fullpath')), 'assets', 'foto_developer.jpg');
-            ph = uipanel(g, 'BackgroundColor', [1 1 1], 'BorderType', 'none');
-            pg = uigridlayout(ph, [1 1], 'Padding', 12, 'BackgroundColor', [1 1 1]);
-            if isfile(img)
-                uiimage(pg, 'ImageSource', img, 'ScaleMethod', 'fit');
-            else
-                uilabel(pg, 'Text', '(foto tidak ditemukan: assets/foto_developer.jpg)', 'HorizontalAlignment', 'center');
-            end
-
-            info = uipanel(g, 'BackgroundColor', [1 1 1], 'BorderType', 'none');
-            ig = uigridlayout(info, [10 2], 'ColumnWidth', {170, '1x'}, ...
-                'RowHeight', {44, 10, 30, 30, 30, 30, 20, 30, 90, '1x'}, ...
-                'Padding', [30 26 30 26], 'BackgroundColor', [1 1 1]);
-            t = uilabel(ig, 'Text', 'Carollus Tirta Putra Agni', 'FontSize', 28, ...
-                'FontWeight', 'bold', 'FontColor', app.C_HEAD);
-            t.Layout.Column = [1 2];
-            sep = uipanel(ig, 'BackgroundColor', app.C_ACC, 'BorderType', 'none'); sep.Layout.Column = [1 2];
-            rows = {'Nama Lengkap', 'Carollus Tirta Putra Agni'
-                    'NIM',          '612024013'
-                    'Program Studi','Teknik Elektronika'
-                    'Angkatan',     '2024'};
-            for i = 1:size(rows, 1)
-                uilabel(ig, 'Text', rows{i,1}, 'FontSize', 15, 'FontColor', [.4 .4 .4]);
-                uilabel(ig, 'Text', [': ' rows{i,2}], 'FontSize', 15, 'FontWeight', 'bold');
-            end
-            uilabel(ig, 'Text', ''); uilabel(ig, 'Text', '');
-            k = uilabel(ig, 'Text', 'Pesan dan Kesan Praktikum Sistem Kendali 1', ...
-                'FontSize', 15, 'FontWeight', 'bold', 'FontColor', app.C_HEAD);
-            k.Layout.Column = [1 2];
-            ta = uitextarea(ig, 'Editable', 'off', 'FontSize', 15, ...
-                'BackgroundColor', [0.97 0.97 0.99], ...
-                'Value', {'"Asdosnya baik, materinya gampang, bismillah A."'});
-            ta.Layout.Column = [1 2];
+            % tampilan: assets/profile.html (foto: assets/foto_developer.jpg)
+            [body, p] = makePage(app, parent, 'profile');
+            g = uigridlayout(body, [1 1], 'Padding', 0, 'BackgroundColor', app.C_BG);
+            app.htmlView(g, 'profile.html', [], @(e) app.onNavEvent(e));
         end
     end
 
@@ -1494,15 +1442,21 @@ classdef ControlEngineeringLab < matlab.apps.AppBase
             ylim(ax, [lo - pad, hi + pad]);
         end
 
-        function h = passwordHtml()
-            h = ['<html><body style="margin:0;padding:0;overflow:hidden">' ...
-                 '<input id="pw" type="password" placeholder="Masukkan password" autocomplete="off" ' ...
-                 'style="width:100%;height:30px;box-sizing:border-box;border:1px solid #a8a8a8;' ...
-                 'border-radius:3px;padding:0 7px;font-family:Helvetica,Arial,sans-serif;font-size:12px;outline-color:#1a2a4d">' ...
-                 '<script>function setup(h){var el=document.getElementById("pw");' ...
-                 'el.addEventListener("input",function(){h.Data=el.value;});' ...
-                 'el.addEventListener("keydown",function(e){if(e.key==="Enter"){h.Data=el.value;h.sendEventToMATLAB("enter",el.value);}});' ...
-                 'h.addEventListener("clear",function(){el.value="";});}</script></body></html>'];
+        function d = assetDir()
+            d = fullfile(fileparts(mfilename('fullpath')), 'assets');
+        end
+
+        function m = pageMeta(key)
+            % judul, subjudul, warna aksen (gradien c1 -> c2) tiap halaman
+            M = struct( ...
+                'laplace',  {{'Laplace Calculator', 'Transformasi & invers Laplace serta pecahan parsial', '#7c3aed', '#a855f7'}}, ...
+                'rlocus',   {{'Root Locus Analysis', 'Root locus open-loop, gain K, dan kestabilan closed-loop', '#2563eb', '#06b6d4'}}, ...
+                'pid',      {{'PID Control Panel', 'Tuning Kp, Ki, Kd, analisis respons, dan uji gangguan', '#0d9488', '#22c55e'}}, ...
+                'blackbox', {{'Black Box Control System', 'Identifikasi model fungsi alih dari data input-output (bonus)', '#ea580c', '#f59e0b'}}, ...
+                'profile',  {{'Developer Profile', 'Profil pembuat aplikasi', '#db2777', '#f472b6'}});
+            v = M.(key);
+            m = struct('title', v{1}, 'subtitle', v{2}, 'icon', key, 'c1', v{3}, 'c2', v{4}, ...
+                'rgb', sscanf(v{3}(2:end), '%2x')' / 255);
         end
     end
 end

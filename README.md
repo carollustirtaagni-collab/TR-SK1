@@ -15,6 +15,7 @@ ControlEngineeringLab          % login: skgampangbanget / iwan123
 | `test_cel.m` | Uji otomatis seluruh perhitungan (`>> test_cel`) |
 | `make_blackbox_data.m` | Membuat data uji Black Box `data/blackbox_data.csv` |
 | `tools/snap_pages.m` | Membuka tiap menu & menyimpan screenshot ke `screenshots/` (bahan BAB IV) |
+| `assets/*.html, theme.css, ui.js` | Tampilan Login, Menu Utama, header halaman, dan Developer Profile (dimuat lewat `uihtml`) |
 | `assets/foto_developer.jpg` | Foto Developer Profile |
 
 ## Catatan

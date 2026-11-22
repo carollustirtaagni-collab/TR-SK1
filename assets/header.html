@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="theme.css"><script src="ui.js"></script>
+<style>
+body { display: flex; align-items: center; gap: 14px; padding: 0 22px; color: #fff;
+  background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 45%, var(--c1, #4f46e5) 140%); position: relative; }
+body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--c1, #4f46e5), var(--c2, #a855f7)); }
+.tile { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--c1, #4f46e5), var(--c2, #a855f7)); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+.tile .icon { width: 24px; height: 24px; }
+.ttl { flex: none; }
+.crumb { white-space: nowrap; font-size: 11.5px; color: #a5b4fc; letter-spacing: .3px; }
+h1 { font-size: 19px; font-weight: 700; line-height: 1.25; }
+.sub { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: #c7d2fe; margin-left: 14px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.2);
+  line-height: 1.4; margin-right: 10px; }
+</style></head>
+<body>
+<div class="tile" id="tile"></div>
+<div class="ttl"><div class="crumb">Control Engineering Lab &rsaquo; <span id="crumb"></span></div><h1 id="title">Judul</h1></div>
+<div class="sub" id="sub"></div>
+<button class="tbtn light" onclick="send('back')"><span data-icon="home"></span>Menu Utama</button>
+<button class="tbtn red" onclick="send('exit')"><span data-icon="exit"></span>Keluar</button>
+<script>
+function render(d) {
+  if (!d) return;
+  document.body.style.setProperty('--c1', d.c1);
+  document.body.style.setProperty('--c2', d.c2);
+  document.getElementById('tile').innerHTML = icon(d.icon);
+  document.getElementById('title').textContent = d.title;
+  document.getElementById('crumb').textContent = d.title;
+  document.getElementById('sub').textContent = d.subtitle;
+}
+function setup(h) { H = h; render(h.Data); h.addEventListener('DataChanged', function () { render(h.Data); }); }
+// pratinjau di browser biasa
+if (location.search) { var q = new URLSearchParams(location.search);
+  document.addEventListener('DOMContentLoaded', function () { render({ title: q.get('t'), subtitle: q.get('s'), icon: q.get('i'), c1: q.get('c1'), c2: q.get('c2') }); }); }
+</script>
+</body></html>

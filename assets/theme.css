@@ -1,0 +1,20 @@
+/* Tema bersama untuk komponen uihtml Control Engineering Lab */
+:root {
+  --navy: #0f172a; --indigo: #1e1b4b; --ink: #1e293b; --muted: #64748b;
+  --line: #e2e8f0; --bg: #f1f5f9; --primary: #4f46e5; --danger: #dc2626;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+button { font-family: inherit; cursor: pointer; border: none; }
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* renderer uihtml MATLAB melipat teks lebih agresif: kunci satu baris */
+b, h1, h2, h3, small, .nowrap { white-space: nowrap; }
+.tbtn { flex: none; white-space: nowrap; height: 38px; padding: 0 16px; border-radius: 10px; display: inline-flex;
+        align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; transition: .15s; }
+.tbtn .icon { width: 17px; height: 17px; }
+.tbtn.light { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.tbtn.light:hover { background: rgba(255,255,255,.22); }
+.tbtn.red { background: #ef4444; color: #fff; box-shadow: 0 6px 16px rgba(239,68,68,.35); }
+.tbtn.red:hover { background: #dc2626; }

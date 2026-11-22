@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="theme.css"><script src="ui.js"></script>
+<style>
+body { background: var(--bg); color: var(--ink); padding: 26px 40px; display: flex; gap: 26px; }
+.side { width: 340px; flex: none; background: #fff; border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 8px 28px rgba(15,23,42,.07); display: flex; flex-direction: column; align-items: center; }
+.banner { width: 100%; height: 120px; flex: none; position: relative;
+  background: linear-gradient(135deg, #db2777, #7c3aed 60%, #4f46e5); }
+.banner::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.3) 0, transparent 45%); }
+.photo { width: 168px; height: 210px; margin-top: -78px; border-radius: 20px; object-fit: cover; object-position: top;
+  border: 5px solid #fff; box-shadow: 0 14px 30px rgba(15,23,42,.25); position: relative; z-index: 1; }
+.side h2 { font-size: 21px; font-weight: 800; margin-top: 16px; text-align: center; padding: 0 18px; }
+.role { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 16px 18px 0; }
+.tags span { white-space: nowrap; font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #fdf2f8; color: #be185d; }
+.tags span:nth-child(2) { background: #eef2ff; color: #4338ca; }
+.tags span:nth-child(3) { background: #f0fdfa; color: #0f766e; }
+.side .mini { margin-top: auto; width: 100%; padding: 16px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid var(--line); }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.it { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
+.ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ic .icon { width: 22px; height: 22px; }
+.it > div:last-child { flex: 1; min-width: 0; }
+.it small { display: block; color: var(--muted); font-size: 12px; }
+.it b { font-size: 15.5px; }
+.quote { position: relative; background: linear-gradient(135deg, #1e1b4b, #312e81 60%, #6d28d9); color: #fff; border-radius: 20px;
+  padding: 26px 30px 26px 86px; box-shadow: 0 14px 34px rgba(49,46,129,.3); }
+.quote .icon { position: absolute; left: 28px; top: 26px; width: 38px; height: 38px; color: #f0abfc; fill: rgba(240,171,252,.25); }
+.quote h3 { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #c4b5fd; }
+.quote p { font-size: 20px; line-height: 1.5; margin-top: 8px; font-weight: 500; }
+.about { flex: 1; min-height: 0; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px 26px; }
+.about h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.about h3 .icon { width: 18px; height: 18px; color: #4f46e5; }
+.mods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; margin-top: 14px; }
+.mod { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: #334155; }
+.dot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; flex: none; }
+.dot .icon { width: 16px; height: 16px; }
+.about h4 { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 22px; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.stack span { white-space: nowrap; font-size: 12.5px; padding: 6px 12px; border-radius: 8px; background: #f1f5f9; color: #334155; border: 1px solid var(--line); }
+</style></head>
+<body>
+<div class="side">
+  <div class="banner"></div>
+  <img class="photo" src="foto_developer.jpg" alt="Foto developer">
+  <h2>Carollus Tirta Putra Agni</h2>
+  <div class="role">Developer &middot; Control Engineering Lab</div>
+  <div class="tags"><span>Teknik Elektronika</span><span>Angkatan 2024</span><span>Sistem Kendali 1</span></div>
+  <div class="mini">612024013</div>
+</div>
+<div class="main">
+  <div class="info">
+    <div class="it"><div class="ic" style="background:#fdf2f8;color:#db2777"><span data-icon="user"></span></div><div><small>Nama Lengkap</small><b>Carollus Tirta Putra Agni</b></div></div>
+    <div class="it"><div class="ic" style="background:#eef2ff;color:#4f46e5"><span data-icon="id"></span></div><div><small>NIM</small><b>612024013</b></div></div>
+    <div class="it"><div class="ic" style="background:#f0fdfa;color:#0d9488"><span data-icon="school"></span></div><div><small>Program Studi</small><b>Teknik Elektronika</b></div></div>
+    <div class="it"><div class="ic" style="background:#fff7ed;color:#ea580c"><span data-icon="calendar"></span></div><div><small>Angkatan</small><b>2024</b></div></div>
+  </div>
+  <div class="quote"><span data-icon="quote"></span>
+    <h3>Pesan dan Kesan Praktikum Sistem Kendali 1</h3>
+    <p>Asdosnya baik, materinya gampang, bismillah A.</p></div>
+  <div class="about"><h3><span data-icon="code"></span>Tentang Aplikasi</h3>
+    <div class="mods">
+      <div class="mod"><div class="dot" style="background:#7c3aed"><span data-icon="laplace"></span></div>Laplace, invers Laplace &amp; pecahan parsial</div>
+      <div class="mod"><div class="dot" style="background:#2563eb"><span data-icon="rlocus"></span></div>Root locus &amp; analisis kestabilan</div>
+      <div class="mod"><div class="dot" style="background:#0d9488"><span data-icon="pid"></span></div>Tuning PID &amp; uji gangguan</div>
+      <div class="mod"><div class="dot" style="background:#ea580c"><span data-icon="blackbox"></span></div>Identifikasi sistem black box</div>
+    </div>
+    <h4>Dibangun dengan</h4>
+    <div class="stack"><span>MATLAB R2025a</span><span>App Designer (matlab.apps.AppBase)</span><span>Control System Toolbox</span><span>Symbolic Math Toolbox</span><span>uihtml &middot; HTML/CSS</span></div>
+  </div>
+</div>
+<script>function setup(h) { H = h; }</script>
+</body></html>
